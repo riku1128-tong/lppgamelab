@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1142170227533029" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ガードの判定の作り方：1 フレームの窓とタッチの遅れ｜キシドラ！攻略・遊び方</title>
+<meta name="description" content="60 分の 1 秒単位のガードの判定を、スマホの指と画面の遅れにどう合わせたかを紹介します。">
+<link rel="canonical" href="https://lppgamelab.com/dev_guard/">
+<link rel="icon" href="../kishidora/index.icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../assets/common.css">
+<link rel="stylesheet" href="../assets/page.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="page page--dev_guard" data-cat="dev">
+<a class="skip" href="#main">本文へ移動</a>
+<a class="appband" href="../#app" aria-label="iOS / Android 版は近日配信">
+  <span class="appband__track" aria-hidden="true"><span><b>近日</b> iOS / Android アプリ配信！</span><span>基本無料（アプリ内課金あり）</span><span>ブラウザ版は いますぐ遊べる！</span><span><b>近日</b> iOS / Android アプリ配信！</span><span>基本無料（アプリ内課金あり）</span><span>ブラウザ版は いますぐ遊べる！</span><span><b>近日</b> iOS / Android アプリ配信！</span><span>基本無料（アプリ内課金あり）</span><span>ブラウザ版は いますぐ遊べる！</span><span><b>近日</b> iOS / Android アプリ配信！</span><span>基本無料（アプリ内課金あり）</span><span>ブラウザ版は いますぐ遊べる！</span></span>
+</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="logo" href="../" aria-label="LPP GAME LAB トップ"><span class="logo__mark" aria-hidden="true">L</span><span class="logo__text">LPP GAME LAB</span></a>
+    <nav class="gnav" id="gnav" aria-label="メインメニュー"><a href="../articles/">記事一覧</a><a href="../guide/">遊び方</a><a href="../#index">攻略</a><a href="../devlog/">開発ノート</a><a href="../updates/">更新履歴</a></nav>
+    <a class="btn-mini" href="../kishidora/"><span class="tri" aria-hidden="true"></span>遊ぶ</a>
+    <button class="menu-btn" type="button" aria-controls="gnav" aria-expanded="false" aria-label="メニューを開く"><i></i><i></i><i></i></button>
+  </div>
+  <div class="st-gauge" aria-hidden="true"><b>ST</b><span class="st-gauge__bar"><span class="st-gauge__fill"></span></span></div>
+</header>
+<main id="main">
+<article class="article">
+  <header class="ahead">
+    <div class="ahead__inner">
+      <div class="ahead__copy">
+        <p class="crumb"><a href="../">トップ</a> › <a href="../articles/">記事一覧</a> › <span>開発</span></p>
+        <p class="ahead__meta"><span class="pg">No.35</span><span class="ahead__cat">開発</span><span class="date">更新：2026-12-26</span></p>
+        <h1>ガードの判定の作り方：1 フレームの窓とタッチの遅れ</h1>
+        <p class="sub">60 分の 1 秒単位のガードの判定を、スマホの指と画面の遅れにどう合わせたかを紹介します。</p>
+      </div>
+      <div class="ahead__visual" aria-hidden="true"><span class="ahead__bignum">35</span><div class="aphone"><img src="../img/miracle.jpg" alt="" width="360" height="640"></div></div>
+    </div>
+  </header>
+  <div class="abody">
+    <nav class="toc"><p>もくじ</p><ol><li><a href="#s1">ゲームの時間は「フレーム」で数えています</a></li><li><a href="#s2">判定は「何フレーム前に押したか」だけを見る</a></li><li><a href="#s3">難易度ごとの受付の表</a></li><li><a href="#s4">スマホでは「見えた瞬間」がずれる</a></li><li><a href="#s5">機種ごとの差は「ガードのタイミング」で合わせる</a></li><li><a href="#s6">フリックは指が動く分だけ遅らせる</a></li><li><a href="#s7">ホールドは「押し始め」と「離す時」の 2 か所</a></li><li><a href="#s8">天空は「指の本数」で受ける</a></li><li><a href="#s9">判定を作るときに気をつけていること</a></li></ol></nav>
+    <div class="acontent">
+<section class="panel" id="s1">
+    <h2>ゲームの時間は「フレーム」で数えています</h2>
+<p>キシドラ！の戦いは、1 秒を 60 に分けた「フレーム」という単位で動いています。敵が「!」を出してから点滅し、振りかぶって攻撃が当たるまで、すべての動きがフレームの数で決まっていて、ガードの判定もこの数で行います。1 フレームはおよそ 16.7 ミリ秒です。</p>
+<p>地上のふつうの攻撃では、「!」が 30 フレーム、点滅が 16 フレーム、振りかぶりが 12 フレーム続き、そこからさらに 4 フレーム待ってから判定をします（この 4 フレームの理由はあとで説明します）。合わせて 62 フレーム、約 1 秒です。「いつ押したか」は 1 フレーム単位で見ています。</p>
+<p>もとになったスーパーファミコン風のバージョンでは、ガードの構えは 20 フレーム、ミラクルガードは当たるフレームちょうどの 1 フレームだけ、ジャストガードはその前の 3 フレーム（ボスの必殺技は 2 フレーム）という決まりでした。開発の途中で一度は「ミラクル 3 フレーム・ジャスト 6 フレーム・構え 40 フレーム」というゆるい形も試しましたが、ゆるすぎて狙う楽しさがなくなったので、2026 年 10 月 13 日にこの厳しい形へもどしています。</p>
+<figure><img src="../img/miracle.jpg" alt="ガードが決まった瞬間。押したフレームで結果が変わります" loading="lazy" width="360" height="640"><figcaption>ガードが決まった瞬間。押したフレームで結果が変わります</figcaption></figure>
+  </section>
+  <section class="panel" id="s2">
+    <h2>判定は「何フレーム前に押したか」だけを見る</h2>
+<p>攻撃が当たるフレームから、ガードボタンを押したフレームを引いて、「何フレーム前に押したか」を出します。その数がミラクルの窓に入っていればミラクルガード、ジャストの窓に入っていればジャストガード、構えの長さの中ならふつうのガードです。当たったあとに押したものは間に合いません。</p>
+<p>ノーマルでは次のとおりです。</p>
+<ul>
+<li>当たる 0〜3 フレーム前に押した：ミラクルガード（窓は 4 フレーム）</li>
+<li>当たる 4〜9 フレーム前に押した：ジャストガード（窓は 6 フレーム）</li>
+<li>当たる 10〜29 フレーム前に押した：ふつうのガード（構えは 30 フレーム）</li>
+<li>それより早い、または当たったあと：ガードできない</li>
+</ul>
+<p>早く押しすぎると、攻撃が来る前に盾を下ろしてしまいます。構えたあとの 20 フレームは、ボタンが灰色になって押せません。連打で防げないようにするためです。</p>
+  </section>
+  <section class="panel" id="s3">
+    <h2>難易度ごとの受付の表</h2>
+<p>数字はフレームです。ジャストの窓は、ミラクルの窓の前に続きます。</p>
+<div class="tablewrap"><table>
+<tr><th>難易度</th><th>構え</th><th>ジャスト</th><th>ミラクル</th><th>受けるダメージ</th><th>ミラクルの回復</th></tr>
+<tr><td>ルナティック</td><td>15</td><td>3</td><td>1</td><td>1 倍</td><td>1 倍</td></tr>
+<tr><td>エクストラ</td><td>20</td><td>4</td><td>2</td><td>1 倍</td><td>1 倍</td></tr>
+<tr><td>ハード</td><td>25</td><td>5</td><td>3</td><td>0.95 倍</td><td>1 倍</td></tr>
+<tr><td>ノーマル</td><td>30</td><td>6</td><td>4</td><td>0.9 倍</td><td>1.5 倍</td></tr>
+<tr><td>イージー</td><td>35</td><td>7</td><td>5</td><td>0.8 倍</td><td>2 倍</td></tr>
+</table></div>
+<p>2026 年 10 月 31 日に 5 段階に分けたとき、ルナティックはミラクルが出ない設定でした。遊んでみると「さすがにやりすぎ」という結論になり、当たるフレームちょうどだけ（猶予 0 フレーム）のミラクルを入れています。同じ日の夜には、エクストラから下のミラクルの窓を 1 フレームずつ広げ、ミラクルで回復する量もノーマル 2 倍から 1.5 倍、イージー 3 倍から 2 倍に見直しました。選び方は <a href="../difficulty/">難易度 5 段階のちがい</a> を見てください。</p>
+<figure><img src="../img/difficulty.jpg" alt="難易度を選ぶ画面。受付のフレーム数もそのまま出しています" loading="lazy" width="360" height="640"><figcaption>難易度を選ぶ画面。受付のフレーム数もそのまま出しています</figcaption></figure>
+  </section>
+  <section class="panel" id="s4">
+    <h2>スマホでは「見えた瞬間」がずれる</h2>
+<p>スーパーファミコン風のバージョンをそのままスマホへ移すと、困ったことが起きました。敵の攻撃が当たって見えた瞬間にぴったり押しているのに、ミラクルどころかジャストにもならないのです。</p>
+<p>原因は二つの遅れです。一つは、ゲームが絵を作ってから画面に映るまで。もう一つは、指が画面にふれてからゲームに届くまでです。どちらも数十ミリ秒ですが、ミラクルの窓は数フレームしかありません。当たって見えた絵に合わせて押すと、ゲームの中ではもう当たったあとでした。</p>
+<p>そこで、攻撃が当たって見える絵を出したあと、判定するまでに 4 フレーム待つことにしました。ゲームの中では <code>GUARD_LATE_FRAMES</code> という名前の数で、約 67 ミリ秒です。これで「当たって見えた瞬間に押すとミラクル」になります。</p>
+  </section>
+  <section class="panel" id="s5">
+    <h2>機種ごとの差は「ガードのタイミング」で合わせる</h2>
+<p>遅れの大きさは、スマホの機種、ブラウザ、画面の設定によって変わります。4 フレームは、試した機種でちょうどよかった数です。合わない人のために、設定の画面に「ガードのタイミング」を置き、0〜10 フレームの間で 1 フレームずつ変えられるようにしました。ふつうは 4 で、数を増やすと判定が遅くなり、減らすと早くなります。</p>
+<p>画面には「ちゃんと押したのに間に合わないと感じたら +、早すぎて外れると感じたら −」と書いてあります。この設定は記録ではなく端末ごとに残るので、機種を変えたときは新しい端末で合わせ直してください。引き継ぎコードにも入れていません。</p>
+  </section>
+  <section class="panel" id="s6">
+    <h2>フリックは指が動く分だけ遅らせる</h2>
+<p>地底では、攻撃の向きに合わせて指をはじく「フリックガード」になります。タップは指がふれた瞬間に決まりますが、フリックは指が動いて向きが分かるまで決められません。画面の座標で 14 ドット分動いたところで、はじいたと見なしています。</p>
+<p>指が動くには時間がかかるので、向きのある攻撃だけは、判定をさらに 2 フレーム遅らせています（<code>FLICK_LATE_FRAMES</code>）。つまり地底の攻撃は、見えてから 4＋2＝6 フレーム後に判定します。指が動ききる前に画面から離れてしまったときも、決めた距離の 60% 以上動いていれば、離した時に向きを決めます。</p>
+<p>2026 年 11 月 4 日に「連続攻撃の 2 発目がブロックできない」という報告をいただきました。1 発目のあとの構えと灰色の時間が、2 発目の振りかぶりにかぶっていました。ノーマルで 1 発目をミラクルで受けると、2 発目を防げるのは当たる 7〜13 フレーム前だけになっていたのです。今は、次の発の「!」が出た時点で前の構えと灰色を消すようにしています。</p>
+  </section>
+  <section class="panel" id="s7">
+    <h2>ホールドは「押し始め」と「離す時」の 2 か所</h2>
+<p>海底では、攻撃の間ずっと指を置いて、終わりに離す「ホールドガード」になります。判定するのは押し始めと離す時の 2 か所です。押し始めに失敗するとその攻撃は全部当たり、途中で離すと、守れなかった時間の割合だけダメージを受けます。</p>
+<p>押し始めの受付は、何度か行ったり来たりしました。最初は構えと同じ長さで、ノーマルなら 30 フレームのどこで押しても成功でした。「始まりの判定が甘い」という声を受けて、2026 年 11 月 8 日にジャストの 2 倍（ノーマル 12 フレーム）へ締めました。ところが今度は、あるボスの必殺技がほとんど防げなくなり、11 日に構えと同じ長さへもどしました。18 日からは、「!」が出た時から押せます。</p>
+<p>離す時は、ふつうのガードと同じ窓で見ます。ノーマルなら終わりの 0〜3 フレーム前に離せばミラクル、4〜9 フレーム前ならジャストです。終わってもまだ押していると失敗です。「離す時」が分かるように、敵は攻撃の終わりに一度引いてから押しこんできます。</p>
+<p>1 段が 0.5 秒しかない攻撃は、押した直後に離すことになり、実質タップと変わりませんでした。今は 1 段をいちばん短くても 1 秒にしています。攻撃が来る前に押して離した指は、取り消して押し直せます。遊び方は <a href="../sea/">海底編の記事</a> にあります。</p>
+<figure><img src="../img/sea_battle.jpg" alt="海底の戦い。指を置いたまま受け止め、終わりで離します" loading="lazy" width="360" height="640"><figcaption>海底の戦い。指を置いたまま受け止め、終わりで離します</figcaption></figure>
+  </section>
+  <section class="panel" id="s8">
+    <h2>天空は「指の本数」で受ける</h2>
+<p>天空のガードは、2 回作り直しています。11 月 21 日に公開したときは、1 発目を左へフリックし、指を離さずに 2 発目からの向きへはじくガードでした。12 月に、吹き出しの印の数だけ指を使う「デュアルガード」に変えました。</p>
+<ul>
+<li><strong>「!」「!!」</strong>：1 本指・2 本指でタップ</li>
+<li><strong>矢印</strong>：その本数の指で、矢印の向きへフリック</li>
+<li><strong>「●」</strong>：その本数の指で押さえ、攻撃の終わりで離す</li>
+</ul>
+<p>2 本の指は、ぴったり同時には着きません。そこで、6 フレーム（0.1 秒）のうちに着いた指を 1 組と数えます。フリックは、組の指の動きの平均で向きを決めます。右へのフリックは、試すと指が届きにくかったので、上・左・下の 3 つにしました。</p>
+<p>タイミングの窓は、地上のガードと同じです。タップとフリックは最初の指が着いた時、「●」は離した時で判定します。遅れて着く指や、はじく動きは、6 フレームだけ待ってから判定します。</p>
+<p>12 月 11 日には、2 本指でひねる「つむじ」と、ひらく・とじる「風車」も足しました。遊び方は <a href="../sky/">天空編の記事</a> を見てください。</p>
+<figure><img src="../img/sky_battle.jpg" alt="天空の戦い。「!」は 1 本指でタップする印です" loading="lazy" width="360" height="640"><figcaption>天空の戦い。「!」は 1 本指でタップする印です</figcaption></figure>
+  </section>
+  <section class="panel" id="s9">
+    <h2>判定を作るときに気をつけていること</h2>
+<ul>
+<li>判定は見た目と切り離し、フレームの数だけで決めます。同じ押し方なら、何度やっても同じ結果になります</li>
+<li>判定の窓を変えたら、押す時を 1 フレームずつずらす自動のテストで、窓のはしの結果を確かめます</li>
+<li>画面に出すゲージや色は、判定と同じ数から描きます。見た目と判定がずれないようにするためです</li>
+<li>「できたはずなのに失敗した」という声は、まず数字で再現してから直します</li>
+</ul>
+<p>上達のコツは <a href="../guard/">ガードの極意</a> で紹介しています。</p>
+  </section>
+    </div>
+  </div>
+</article>
+<nav class="pager" aria-label="前後の記事"><a class="pager__prev" href="../updates/" rel="prev"><span class="pager__dir">◀ 前の記事　No.34</span><span class="pager__ttl">更新履歴</span></a><a class="pager__next" href="../dev_web/" rel="next"><span class="pager__dir">No.36　次の記事 ▶</span><span class="pager__ttl">ブラウザで動かす工夫：iPhone の発熱と分割読みこみ</span></a></nav>
+<section class="related" aria-label="あわせて読みたい"><h2>あわせて読みたい</h2><ul><li><a href="../devlog/"><span class="rel__meta"><span class="pg">No.33</span><span class="rel__cat" style="--c:#0b1a33">開発</span></span><span class="rel__ttl">開発ノート：スーパーファミコン風からスマホのブラウザへ</span></a></li><li><a href="../updates/"><span class="rel__meta"><span class="pg">No.34</span><span class="rel__cat" style="--c:#0b1a33">開発</span></span><span class="rel__ttl">更新履歴</span></a></li><li><a href="../dev_web/"><span class="rel__meta"><span class="pg">No.36</span><span class="rel__cat" style="--c:#0b1a33">開発</span></span><span class="rel__ttl">ブラウザで動かす工夫：iPhone の発熱と分割読みこみ</span></a></li><li><a href="../dev_pixel/"><span class="rel__meta"><span class="pg">No.37</span><span class="rel__cat" style="--c:#0b1a33">開発</span></span><span class="rel__ttl">ドット絵の作り方：下絵からゲームの 1 枚まで</span></a></li><li><a href="../dev_balance/"><span class="rel__meta"><span class="pg">No.38</span><span class="rel__cat" style="--c:#0b1a33">開発</span></span><span class="rel__ttl">強さの決め方：シミュレーターで勝率を見る</span></a></li></ul></section>
+<section class="final final--page" aria-label="キシドラ！を遊ぶ" data-hide-float>
+  <div class="final__burst" aria-hidden="true"></div>
+  <div class="final__inner">
+    <div class="final__chara" aria-hidden="true"></div>
+    <div>
+      <p class="final__kicker">基本無料（アプリ内課金あり）・iOS / Android 版は近日配信</p>
+      <p class="final__title">さあ、冒険へ出よう！</p>
+      <a class="btn btn--play btn--yellow" href="../kishidora/">キシドラ！を遊ぶ<span class="tri" aria-hidden="true"></span></a>
+      <p class="final__note">アプリの配信を待つあいだも、iPhone の Safari や PC のブラウザでいますぐ遊べます。</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="colophon">
+      <p class="colophon__logo">LPP GAME LAB</p>
+      <dl>
+        <div><dt>発行</dt><dd>LPP GAME LAB（エルピーピーゲームラボ）</dd></div>
+        <div><dt>内容</dt><dd>スマートフォン・ブラウザ向けゲームの企画・開発・運営</dd></div>
+        <div><dt>ゲーム</dt><dd>キシドラ！（ドット絵コマンド RPG）</dd></div>
+        <div><dt>価格</dt><dd>基本無料（アプリ内課金あり）</dd></div>
+        <div><dt>配信</dt><dd>iOS / Android 版 近日配信・ブラウザ版 配信中</dd></div>
+      </dl>
+    </div>
+    <nav class="fnav" aria-label="フッターメニュー">
+      <a href="../">トップ</a>
+      <a href="../articles/">記事一覧</a>
+      <a href="../guide/">遊び方</a>
+      <a href="../faq/">よくある質問</a>
+      <a href="../about/">運営者情報</a>
+      <a href="../privacy/">プライバシーポリシー</a>
+      <a href="../contact/">お問い合わせ</a>
+    </nav>
+  </div>
+  <p class="copy">© LPP GAME LAB</p>
+</footer>
+
+<a class="float-play" href="../kishidora/" aria-label="キシドラ！を遊ぶ"><span class="tri" aria-hidden="true"></span>今すぐ遊ぶ<small>ブラウザ版</small></a>
+
+<script src="../assets/page.js" defer></script>
+<script src="../assets/common.js" defer></script>
+</body>
+</html>
